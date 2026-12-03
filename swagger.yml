@@ -2016,6 +2016,12 @@ components:
     UserExportRequest:
       type: object
       properties:
+        includeCustomerData:
+          type: boolean
+          default: false
+          description: |
+            Include customer CSV rows assembled server-side using the caller's
+            card-code and machine-read permissions. Use the same value on every batch.
         cursor:
           type: string
           description: Opaque cursor returned by the preceding batch; omit to start.
@@ -2036,6 +2042,14 @@ components:
       required:
         - users
       properties:
+        customerRows:
+          type: array
+          description: Present when includeCustomerData is true; same order as users.
+          items:
+            $ref: "#/components/schemas/CustomerUserExportRow"
+        missingMachineInformation:
+          type: boolean
+          description: Some resource references could not be resolved within the caller's permissions.
         users:
           type: array
           items:
@@ -2043,6 +2057,41 @@ components:
         cursor:
           type: string
           description: Opaque continuation cursor; absent when export is complete.
+
+    CustomerUserExportRow:
+      type: object
+      required:
+        - username
+        - firstname
+        - lastname
+        - email
+        - cardcode
+        - cardcodedescription
+        - groups
+        - company
+        - costcenter
+        - availableMachines
+      properties:
+        username:
+          type: string
+        firstname:
+          type: string
+        lastname:
+          type: string
+        email:
+          type: string
+        cardcode:
+          type: string
+        cardcodedescription:
+          type: string
+        groups:
+          type: string
+        company:
+          type: string
+        costcenter:
+          type: string
+        availableMachines:
+          type: string
 
     MachineAllowedUsersRequest:
       type: object
