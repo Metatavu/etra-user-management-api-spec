@@ -698,6 +698,57 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /v1/users/export:
+    post:
+      operationId: exportUsers
+      summary: Fetch a snapshot-consistent batch of users for CSV export.
+      description: |
+        Fetches users within the caller's current read permissions without offset
+        pagination. Repeat with the returned cursor and the same filters until
+        cursor is absent. Cursors expire after two minutes of inactivity.
+        No partial results are returned on search failure.
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserExportRequest"
+      responses:
+        "200":
+          description: A batch of users and an optional continuation cursor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserExportPage"
+        "default":
+          description: Invalid request, forbidden access, or expired cursor (410).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: closeUserExport
+      summary: Release an unfinished user export snapshot.
+      tags:
+        - Users
+      parameters:
+        - name: cursor
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Snapshot released or already expired.
+        "default":
+          description: Invalid request or forbidden access.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /v1/users:
     get:
       operationId: listUsers
@@ -1962,6 +2013,37 @@ components:
       name: X-API-KEY
 
   schemas:
+    UserExportRequest:
+      type: object
+      properties:
+        cursor:
+          type: string
+          description: Opaque cursor returned by the preceding batch; omit to start.
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 2000
+          description: Batch size, default 1000.
+        search:
+          type: string
+        groupPathPrefix:
+          type: string
+        includeArchivedIdentifiers:
+          type: boolean
+
+    UserExportPage:
+      type: object
+      required:
+        - users
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserRepresentation"
+        cursor:
+          type: string
+          description: Opaque continuation cursor; absent when export is complete.
+
     MachineAllowedUsersRequest:
       type: object
       required:
