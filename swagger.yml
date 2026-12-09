@@ -2066,7 +2066,7 @@ components:
         - lastname
         - email
         - cardcode
-        - cardcodedescription
+        - cardcodeDescription
         - groups
         - company
         - costcenter
@@ -2082,7 +2082,7 @@ components:
           type: string
         cardcode:
           type: string
-        cardcodedescription:
+        cardcodeDescription:
           type: string
         groups:
           type: string
