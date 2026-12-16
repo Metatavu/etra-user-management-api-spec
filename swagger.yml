@@ -853,6 +853,11 @@ paths:
           description: Filter by users that have active cardcode
           schema:
             type: boolean
+        - name: role
+          in: query
+          description: Filter by exact, case-sensitive realm role name
+          schema:
+            type: string
       responses:
         "200":
           description: List of users
